@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Formula E 2025–26 — Season Countdown Hub</title>
+<style>
+  :root{
+    --bg1:#071024;
+    --bg2:#2b0b45;
+    --card:#0f1724;
+    --muted:#9aa4b2;
+    --accent:#f59e0b;
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;}
+  body{
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:#e6eef8;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:2rem;
+  }
+  .wrap{width:100%;max-width:1100px;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+  h1{font-size:1.4rem;margin:0}
+  p.lead{margin:0;color:var(--muted);font-size:0.9rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));
+    border:1px solid rgba(255,255,255,0.04);
+    padding:1rem;border-radius:12px;min-height:160px;display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .race-title{font-weight:700;font-size:1rem}
+  .race-meta{color:var(--muted);font-size:0.85rem;margin-top:0.25rem}
+  .count{display:flex;gap:0.5rem;margin-top:0.8rem;align-items:center}
+  .unit{background:rgba(255,255,255,0.03);padding:0.5rem 0.7rem;border-radius:8px;min-width:54px;text-align:center}
+  .value{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;font-weight:700;font-size:1.1rem}
+  .label{font-size:0.72rem;color:var(--muted)}
+  footer{margin-top:1rem;color:var(--muted);font-size:0.85rem;text-align:center}
+  .controls{display:flex;gap:0.5rem;align-items:center}
+  button{background:var(--accent);border:none;padding:0.5rem 0.75rem;border-radius:8px;color:#071024;font-weight:600;cursor:pointer}
+  a.link{color:var(--accent);text-decoration:none;font-weight:600}
+  .small{font-size:0.82rem;color:var(--muted)}
+  .note{font-size:0.8rem;color:var(--muted);margin-top:0.5rem}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Formula E 2025–26 — Season Countdown Hub</h1>
+        <p class="lead">Live countdowns for every scheduled E‑Prix in Season 12. Times are set to <strong>15:00 local</strong> for each event by default (placeholder) — edit any race time in the UI if you have an official start time.</p>
+      </div>
+      <div class="controls">
+        <button id="toggleUtc">Show times in UTC</button>
+        <a class="link" href="https://www.fiaformulae.com/en/calendar" target="_blank" rel="noreferrer">Official calendar</a>
+      </div>
+    </header>
+
+    <main>
+      <div id="grid" class="grid"></div>
+
+      <div class="note">Note: race dates taken from the official Formula E calendar (FIA Formula E). If you want exact session start times (practice/qualifying/race), I can update each event with official times when they are published.</div>
+    </main>
+
+    <footer>
+      <div class="small">Generated for you — drop this file to Netlify Drop or upload to GitHub Pages as <code>index.html</code>.</div>
+    </footer>
+  </div>
+
+<script>
+// Races data (dates from the FIA Formula E season calendar page).
+// I set the default local time to 15:00 for each city's local timezone as a placeholder.
+// If you have official times, you can edit the "time" field for any race in the array below.
+//
+// Sources: FIA Formula E official calendar (see link in header).
+const races = [
+  { id: 'sao_paulo', title: 'São Paulo E‑Prix', date: '2025-12-06', tz: '-03:00', venue: 'São Paulo Street Circuit' },
+  { id: 'mexico_city', title: 'Mexico City E‑Prix', date: '2026-01-10', tz: '-06:00', venue: 'Autódromo Hermanos Rodríguez' },
+  { id: 'miami', title: 'Miami E‑Prix', date: '2026-01-31', tz: '-05:00', venue: 'Miami International Autodrome' },
+  { id: 'jeddah_1', title: 'Jeddah E‑Prix (1)', date: '2026-02-13', tz: '+03:00', venue: 'Jeddah Corniche Circuit' },
+  { id: 'jeddah_2', title: 'Jeddah E‑Prix (2)', date: '2026-02-14', tz: '+03:00', venue: 'Jeddah Corniche Circuit' },
+  { id: 'madrid', title: 'Madrid E‑Prix', date: '2026-03-21', tz: '+01:00', venue: 'Circuito del Jarama' },
+  { id: 'berlin_1', title: 'Berlin E‑Prix (1)', date: '2026-05-02', tz: '+02:00', venue: 'Tempelhof Airport Street Circuit' },
+  { id: 'berlin_2', title: 'Berlin E‑Prix (2)', date: '2026-05-03', tz: '+02:00', venue: 'Tempelhof Airport Street Circuit' },
+  { id: 'monaco_1', title: 'Monaco E‑Prix (1)', date: '2026-05-16', tz: '+02:00', venue: 'Circuit de Monaco' },
+  { id: 'monaco_2', title: 'Monaco E‑Prix (2)', date: '2026-05-17', tz: '+02:00', venue: 'Circuit de Monaco' },
+  { id: 'sanya', title: 'Sanya E‑Prix', date: '2026-06-20', tz: '+08:00', venue: 'Sanya Street Circuit' },
+  { id: 'shanghai_1', title: 'Shanghai E‑Prix (1)', date: '2026-07-04', tz: '+08:00', venue: 'Shanghai International Circuit' },
+  { id: 'shanghai_2', title: 'Shanghai E‑Prix (2)', date: '2026-07-05', tz: '+08:00', venue: 'Shanghai International Circuit' },
+  { id: 'tokyo_1', title: 'Tokyo E‑Prix (1)', date: '2026-07-25', tz: '+09:00', venue: 'Tokyo Street Circuit' },
+  { id: 'tokyo_2', title: 'Tokyo E‑Prix (2)', date: '2026-07-26', tz: '+09:00', venue: 'Tokyo Street Circuit' },
+  { id: 'london_1', title: 'London E‑Prix (1)', date: '2026-08-15', tz: '+01:00', venue: 'ExCeL London Circuit' },
+  { id: 'london_2', title: 'London E‑Prix (2)', date: '2026-08-16', tz: '+01:00', venue: 'ExCeL London Circuit' }
+];
+
+// defaultLocalTime is the placeholder local start time (HH:MM) used when official times are not present.
+let defaultLocalTime = '15:00';
+
+// helper to create ISO timestamp from date + time + tz
+function toISO(dateStr, timeStr, tz) {
+  // dateStr like '2025-12-06', timeStr '15:00', tz like '+01:00' or '-03:00'
+  return `${dateStr}T${timeStr}:00${tz}`;
+}
+
+const grid = document.getElementById('grid');
+const toggleUtcBtn = document.getElementById('toggleUtc');
+let showUtc = false;
+
+function createCard(race) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'card-' + race.id;
+
+  const title = document.createElement('div');
+  title.className = 'race-title';
+  title.textContent = race.title;
+  card.appendChild(title);
+
+  const meta = document.createElement('div');
+  meta.className = 'race-meta';
+  const localIso = toISO(race.date, race.time || defaultLocalTime, race.tz);
+  meta.innerHTML = `${race.venue} • <span class="small">${race.date} • ${race.tz} (local)</span>`;
+  card.appendChild(meta);
+
+  const count = document.createElement('div');
+  count.className = 'count';
+  const days = createUnit('days-'+race.id,'--','Days');
+  const hours = createUnit('hours-'+race.id,'--','Hours');
+  const minutes = createUnit('mins-'+race.id,'--','Minutes');
+  const seconds = createUnit('secs-'+race.id,'--','Seconds');
+  count.appendChild(days);count.appendChild(hours);count.appendChild(minutes);count.appendChild(seconds);
+  card.appendChild(count);
+
+  const bottom = document.createElement('div');
+  bottom.style.display = 'flex';
+  bottom.style.justifyContent = 'space-between';
+  bottom.style.alignItems = 'center';
+  bottom.style.marginTop = '0.6rem';
+
+  const timeLabel = document.createElement('div');
+  timeLabel.className = 'small';
+  timeLabel.id = 'label-'+race.id;
+  timeLabel.textContent = 'Target (local): ' + localIso;
+  bottom.appendChild(timeLabel);
+
+  const editBtn = document.createElement('button');
+  editBtn.textContent = 'Edit';
+  editBtn.onclick = ()=> editRace(race);
+  bottom.appendChild(editBtn);
+
+  card.appendChild(bottom);
+
+  grid.appendChild(card);
+
+  // store the computed target ISO on the race object
+  race.targetISO = localIso;
+}
+
+function createUnit(id, val, label) {
+  const u = document.createElement('div'); u.className='unit';
+  const v = document.createElement('div'); v.className='value'; v.id=id; v.textContent=val;
+  const l = document.createElement('div'); l.className='label'; l.textContent=label;
+  u.appendChild(v); u.appendChild(l);
+  return u;
+}
+
+function editRace(race) {
+  const newIso = prompt('Enter an ISO timestamp for the race target (with timezone). Example: 2025-12-06T15:00:00-03:00', race.targetISO);
+  if(!newIso) return;
+  // validate
+  const d = new Date(newIso);
+  if(isNaN(d.getTime())) { alert('Invalid ISO timestamp'); return; }
+  race.targetISO = newIso;
+  document.getElementById('label-'+race.id).textContent = 'Target (custom): ' + newIso;
+  updateOnce();
+}
+
+function updateOnce() {
+  races.forEach(race=>{
+    const target = new Date(race.targetISO || toISO(race.date, defaultLocalTime, race.tz));
+    const now = new Date();
+    const diff = target - now;
+    const days = Math.floor(diff / (1000*60*60*24));
+    const hours = Math.floor((diff/(1000*60*60))%24);
+    const minutes = Math.floor((diff/(1000*60))%60);
+    const seconds = Math.floor((diff/1000)%60);
+    setText('days-'+race.id, (diff>0?days:'0'));
+    setText('hours-'+race.id, pad(hours));
+    setText('mins-'+race.id, pad(minutes));
+    setText('secs-'+race.id, pad(seconds));
+    // show "race time" when elapsed
+    if(diff<=0){
+      const card = document.getElementById('card-'+race.id);
+      if(card) card.querySelector('.count').innerHTML = '<div style="font-weight:700">🏁 Race time!</div>';
+    }
+    // if toggling UTC display, update label
+    const label = document.getElementById('label-'+race.id);
+    if(label) {
+      if(showUtc) label.textContent = 'Target (UTC): ' + (new Date(race.targetISO || toISO(race.date, defaultLocalTime, race.tz))).toISOString().replace('.000Z','Z');
+      else label.textContent = 'Target (local): ' + (race.targetISO || toISO(race.date, defaultLocalTime, race.tz));
+    }
+  });
+}
+
+function pad(n){return String(n).padStart(2,'0');}
+function setText(id,txt){const el=document.getElementById(id); if(el) el.textContent=txt;}
+
+function init(){
+  races.forEach(r=>createCard(r));
+  updateOnce();
+  setInterval(updateOnce,1000);
+}
+
+toggleUtcBtn.onclick = ()=>{
+  showUtc = !showUtc;
+  toggleUtcBtn.textContent = showUtc? 'Show times local':'Show times in UTC';
+  updateOnce();
+};
+
+init();
+</script>
+</body>
+</html>
